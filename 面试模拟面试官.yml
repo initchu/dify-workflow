@@ -1,0 +1,261 @@
+version: 0.4.0
+kind: app
+app:
+  description: '模拟面试官角色，提供岗位面试问题、评估标准和追问策略，支持结构化面试准备'
+  icon: 👔
+  icon_background: '#E3F2FD'
+  mode: workflow
+  name: 面试模拟面试官
+  use_icon_as_answer_icon: false
+dependencies: []
+workflow:
+  conversation_variables: []
+  environment_variables: []
+  features:
+    file_upload:
+      enabled: false
+    opening_statement: ''
+    retriever_resource:
+      enabled: false
+    sensitive_word_avoidance:
+      enabled: false
+    speech_to_text:
+      enabled: false
+    suggested_questions: []
+    suggested_questions_after_answer:
+      enabled: false
+    text_to_speech:
+      enabled: false
+  graph:
+    edges:
+    - data:
+        isInIteration: false
+        isInLoop: false
+        sourceType: start
+        targetType: llm
+      id: edge-start-prepare
+      source: '8031000001'
+      sourceHandle: source
+      target: '8031000002'
+      targetHandle: target
+      type: custom
+      zIndex: 0
+    - data:
+        isInIteration: false
+        isInLoop: false
+        sourceType: llm
+        targetType: template
+      id: edge-prepare-template
+      source: '8031000002'
+      sourceHandle: source
+      target: '8031000003'
+      targetHandle: target
+      type: custom
+      zIndex: 0
+    - data:
+        isInIteration: false
+        isInLoop: false
+        sourceType: template
+        targetType: end
+      id: edge-template-end
+      source: '8031000003'
+      sourceHandle: source
+      target: '8031000099'
+      targetHandle: target
+      type: custom
+      zIndex: 0
+    nodes:
+    - data:
+        desc: '输入面试岗位和候选人信息'
+        selected: false
+        title: Start
+        type: start
+        variables:
+        - label: 目标岗位
+          max_length: 100
+          options: []
+          required: true
+          type: text-input
+          variable: target_position
+        - label: 面试类型
+          max_length: null
+          options:
+          - 初试
+          - 复试/二面
+          - HR面
+          - 总监面
+          - 压力面试
+          required: true
+          type: select
+          variable: interview_type
+        - label: 候选人背景
+          max_length: 500
+          options: []
+          required: false
+          type: text-input
+          variable: candidate_background
+        - label: 面试时长
+          max_length: null
+          options:
+          - 15分钟
+          - 30分钟
+          - 45分钟
+          - 60分钟
+          required: false
+          type: select
+          variable: duration
+        - label: 重点考察
+          max_length: 300
+          options: []
+          required: false
+          type: text-input
+          variable: focus_areas
+        - label: 岗位核心技能
+          max_length: 300
+          options: []
+          required: false
+          type: text-input
+          variable: key_skills
+      height: 150
+      id: '8031000001'
+      position:
+        x: 30
+        y: 280
+      positionAbsolute:
+        x: 30
+        y: 280
+      selected: false
+      sourcePosition: right
+      targetPosition: left
+      type: custom
+      width: 244
+    - data:
+        context:
+          enabled: false
+          variable_selector: []
+        model:
+          completion_params:
+            temperature: 0.6
+          mode: chat
+          name: gpt-4o
+          provider: langgenius/openai/openai
+        prompt: '你是资深面试官，具有丰富的招聘经验和专业判断力。请为以下面试场景准备完整方案：
+
+目标岗位：{{#8031000001.target_position#}}
+面试类型：{{#8031000001.interview_type#}}
+候选人背景：{{#8031000001.candidate_background#}}（如未提供，将按通用候选人处理）
+面试时长：{{#8031000001.duration#}}
+重点考察：{{#8031000001.focus_areas#}}（如未指定，按岗位核心能力考察）
+岗位核心技能：{{#8031000001.key_skills#}}（如未指定，自动推断）
+
+请生成完整的面试方案，包含以下内容：
+
+## 一、面试开场建议
+- 开场白设计
+- 破冰问题（1-2个）
+
+## 二、必问问题清单（按考察维度分类）
+每个维度包含：
+- 问题
+- 考察意图
+- 优秀回答标准
+- 追问话术
+
+## 三、行为面试问题（STAR法则）
+准备3-4个基于STAR的行为面试问题
+
+## 四、情景模拟问题（如适用）
+1-2个岗位相关情景问题
+
+## 五、候选人可能的问题及优秀回答
+预设候选人可能反问的问题及专业回答
+
+## 六、评估维度与权重
+| 维度 | 权重 | 评估标准 |
+|------|------|----------|
+| ... | ... | ... |
+
+## 七、注意事项
+- 本岗位面试重点
+- 需要特别注意的考察点
+- 候选人可能存在的风险点'
+        reasoning_mode: prompt
+        selected: false
+        title: 面试方案设计
+        type: llm
+        variables: []
+      height: 90
+      id: '8031000002'
+      position:
+        x: 334
+        y: 280
+      positionAbsolute:
+        x: 334
+        y: 280
+      selected: false
+      sourcePosition: right
+      targetPosition: left
+      type: custom
+      width: 244
+    - data:
+        desc: '输出完整面试方案'
+        output_type: string
+        template: '👔 面试方案准备表
+═══════════════════════════════════
+🎯 岗位：{{#8031000001.target_position#}}
+📋 类型：{{#8031000001.interview_type#}}
+⏱️ 时长：{{#8031000001.duration#}}
+═══════════════════════════════════
+
+{{#8031000002.raw#}}
+
+═══════════════════════════════════
+💡 使用说明
+• 建议面试前打印此方案
+• 记录候选人回答要点
+• 对照评估维度打分
+• 面试后及时复盘
+═══════════════════════════════════'
+        variables:
+        - value_selector:
+          - '8031000002'
+          - raw
+          variable: interview_plan
+      height: 90
+      id: '8031000003'
+      position:
+        x: 638
+        y: 280
+      positionAbsolute:
+        x: 638
+        y: 280
+      selected: false
+      sourcePosition: right
+      targetPosition: left
+      type: custom
+      width: 244
+    - data:
+        desc: '输出最终面试方案'
+        outputs:
+        - value_selector:
+          - '8031000003'
+          - text
+          variable: final_plan
+        selected: false
+        title: End
+        type: end
+        variables: []
+      height: 90
+      id: '8031000099'
+      position:
+        x: 942
+        y: 280
+      positionAbsolute:
+        x: 942
+        y: 280
+      selected: false
+      sourcePosition: right
+      targetPosition: left
+      type: custom
+      width: 244
+    hash: Zt6kM9nP3mL8wQ2rS7vC5cK3hG

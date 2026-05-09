@@ -1,0 +1,383 @@
+version: 0.4.0
+kind: app
+app:
+  description: '生成小红书风格的爆款内容，支持标题优化、正文撰写、标签推荐和互动话术设计'
+  icon: 📱
+  icon_background: '#FFE4E1'
+  mode: workflow
+  name: 小红书爆款内容生成
+  use_icon_as_answer_icon: false
+dependencies: []
+workflow:
+  conversation_variables: []
+  environment_variables: []
+  features:
+    file_upload:
+      enabled: false
+    opening_statement: ''
+    retriever_resource:
+      enabled: false
+    sensitive_word_avoidance:
+      enabled: false
+    speech_to_text:
+      enabled: false
+    suggested_questions: []
+    suggested_questions_after_answer:
+      enabled: false
+    text_to_speech:
+      enabled: false
+  graph:
+    edges:
+    - data:
+        isInIteration: false
+        isInLoop: false
+        sourceType: start
+        targetType: llm
+      id: edge-start-genre
+      source: '8011000001'
+      sourceHandle: source
+      target: '8011000002'
+      targetHandle: target
+      type: custom
+      zIndex: 0
+    - data:
+        isInIteration: false
+        isInLoop: false
+        sourceType: llm
+        targetType: llm
+      id: edge-genre-title
+      source: '8011000002'
+      sourceHandle: source
+      target: '8011000003'
+      targetHandle: target
+      type: custom
+      zIndex: 0
+    - data:
+        isInIteration: false
+        isInLoop: false
+        sourceType: llm
+        targetType: llm
+      id: edge-genre-content
+      source: '8011000002'
+      sourceHandle: source
+      target: '8011000004'
+      targetHandle: target
+      type: custom
+      zIndex: 0
+    - data:
+        isInIteration: false
+        isInLoop: false
+        sourceType: llm
+        targetType: template
+      id: edge-title-template
+      source: '8011000003'
+      sourceHandle: source
+      target: '8011000005'
+      targetHandle: target
+      type: custom
+      zIndex: 0
+    - data:
+        isInIteration: false
+        isInLoop: false
+        sourceType: llm
+        targetType: template
+      id: edge-content-template
+      source: '8011000004'
+      sourceHandle: source
+      target: '8011000005'
+      targetHandle: target
+      type: custom
+      zIndex: 0
+    - data:
+        isInIteration: false
+        isInLoop: false
+        sourceType: template
+        targetType: end
+      id: edge-template-end
+      source: '8011000005'
+      sourceHandle: source
+      target: '8011000099'
+      targetHandle: target
+      type: custom
+      zIndex: 0
+    nodes:
+    - data:
+        desc: '输入内容创作需求'
+        selected: false
+        title: Start
+        type: start
+        variables:
+        - label: 主题/话题
+          max_length: 500
+          options: []
+          required: true
+          type: text-input
+          variable: topic
+        - label: 内容类型
+          max_length: null
+          options:
+          - 种草推荐
+          - 干货分享
+          - 日常打卡
+          - 测评体验
+          - 教程攻略
+          - 情感共鸣
+          required: true
+          type: select
+          variable: content_type
+        - label: 目标受众
+          max_length: 200
+          options: []
+          required: false
+          type: text-input
+          variable: target_audience
+        - label: 关键词
+          max_length: 100
+          options: []
+          required: false
+          type: text-input
+          variable: keywords
+        - label: 期望风格
+          max_length: null
+          options:
+          - 活泼俏皮
+          - 温柔治愈
+          - 专业严谨
+          - 搞笑幽默
+          - 简洁干练
+          - 文艺清新
+          required: false
+          type: select
+          variable: style
+        - label: 正文字数
+          max_length: null
+          options:
+          - 短篇（300-500字）
+          - 中篇（500-800字）
+          - 长篇（800-1200字）
+          required: false
+          type: select
+          variable: length
+      height: 150
+      id: '8011000001'
+      position:
+        x: 30
+        y: 280
+      positionAbsolute:
+        x: 30
+        y: 280
+      selected: false
+      sourcePosition: right
+      targetPosition: left
+      type: custom
+      width: 244
+    - data:
+        context:
+          enabled: false
+          variable_selector: []
+        model:
+          completion_params:
+            temperature: 0.7
+          mode: chat
+          name: gpt-4o
+          provider: langgenius/openai/openai
+        prompt: '你是小红书内容策划专家。根据以下信息，为创作者生成完整的小红书内容方案：
+
+主题：{{#8011000001.topic#}}
+内容类型：{{#8011000001.content_type#}}
+目标受众：{{#8011000001.target_audience#}}（如未指定，请根据主题推断）
+风格要求：{{#8011000001.style#}}（如未指定，使用活泼俏皮风格）
+关键词：{{#8011000001.keywords#}}（如有）
+
+请输出JSON格式：
+{
+  "content_plan": "内容策划简述（50字内）",
+  "hook": "开头钩子设计（能抓住眼球的1-2句话）",
+  "key_points": ["要点1", "要点2", "要点3"],
+  "hashtags": ["#标签1#", "#标签2#", "#标签3#", "#标签4#", "#标签5#"]
+}'
+        reasoning_mode: prompt
+        selected: false
+        title: 内容策划
+        type: llm
+        variables: []
+      height: 90
+      id: '8011000002'
+      position:
+        x: 334
+        y: 180
+      positionAbsolute:
+        x: 334
+        y: 180
+      selected: false
+      sourcePosition: right
+      targetPosition: left
+      type: custom
+      width: 244
+    - data:
+        context:
+          enabled: false
+          variable_selector: []
+        model:
+          completion_params:
+            temperature: 0.8
+          mode: chat
+          name: gpt-4o
+          provider: langgenius/openai/openai
+        prompt: '你是小红书爆款标题专家。根据以下内容策划，生成3个爆款标题：
+
+主题：{{#8011000001.topic#}}
+内容类型：{{#8011000001.content_type#}}
+风格：{{#8011000001.style#}}
+内容策划：{{#8011000002.raw#}}
+
+要求：
+1. 每个标题控制在20字以内
+2. 运用悬念、对比、数字、情绪等技巧
+3. 第一人称视角，有代入感
+4. 符合小红书用户阅读习惯
+
+输出格式（直接输出标题，每行一个）：
+标题1
+标题2
+标题3'
+        reasoning_mode: prompt
+        selected: false
+        title: 标题生成
+        type: llm
+        variables: []
+      height: 90
+      id: '8011000003'
+      position:
+        x: 638
+        y: 100
+      positionAbsolute:
+        x: 638
+        y: 100
+      selected: false
+      sourcePosition: right
+      targetPosition: left
+      type: custom
+      width: 244
+    - data:
+        context:
+          enabled: false
+          variable_selector: []
+        model:
+          completion_params:
+            temperature: 0.75
+          mode: chat
+          name: gpt-4o
+          provider: langgenius/openai/openai
+        prompt: '你是小红书资深博主，擅长写吸引人的种草笔记。根据以下信息，创作完整的小红书正文：
+
+主题：{{#8011000001.topic#}}
+内容类型：{{#8011000001.content_type#}}
+风格：{{#8011000001.style#}}
+字数要求：{{#8011000001.length#}}
+关键词：{{#8011000001.keywords#}}
+内容策划：{{#8011000002.raw#}}
+爆款标题：{{#8011000003.text#}}
+
+写作要求：
+1. 开头用"我"或"姐妹们"拉近距离，有代入感
+2. 使用emoji增加活力（但不要过度）
+3. 分段清晰，每段控制在3-4行
+4. 善用括号、破折号增加信息密度
+5. 结尾引导互动，如"你们觉得呢？"、"评论区告诉我~"
+6. 语气自然、亲切，像朋友聊天
+7. 干货类内容要有实用价值，避免空泛'
+        reasoning_mode: prompt
+        selected: false
+        title: 正文撰写
+        type: llm
+        variables: []
+      height: 90
+      id: '8011000004'
+      position:
+        x: 638
+        y: 380
+      positionAbsolute:
+        x: 638
+        y: 380
+      selected: false
+      sourcePosition: right
+      targetPosition: left
+      type: custom
+      width: 244
+    - data:
+        desc: '整合完整内容输出'
+        output_type: string
+        template: '📱 小红书爆款内容方案
+═══════════════════════════════════
+
+🎯 【推荐标题】
+{{#8011000003.text#}}
+
+═══════════════════════════════════
+
+📝 【正文内容】
+{{#8011000004.text#}}
+
+═══════════════════════════════════
+
+🏷️ 【推荐标签】
+{{#8011000002.raw#}}
+
+═══════════════════════════════════
+💡 运营小贴士：
+• 发布前检查敏感词
+• 配图建议使用高清实拍/精美设计
+• 选择用户活跃时段发布（12:00-13:30 / 18:00-21:00）
+• 互动率高的笔记更容易获得推荐~'
+        variables:
+        - value_selector:
+          - '8011000003'
+          - text
+          variable: titles
+        - value_selector:
+          - '8011000004'
+          - text
+          variable: content
+        - value_selector:
+          - '8011000002'
+          - raw
+          variable: plan
+      height: 90
+      id: '8011000005'
+      position:
+        x: 942
+        y: 280
+      positionAbsolute:
+        x: 942
+        y: 280
+      selected: false
+      sourcePosition: right
+      targetPosition: left
+      type: custom
+      width: 244
+    - data:
+        desc: '输出最终内容方案'
+        outputs:
+        - value_selector:
+          - '8011000005'
+          - text
+          variable: final_content
+        selected: false
+        title: End
+        type: end
+        variables: []
+      height: 90
+      id: '8011000099'
+      position:
+        x: 1246
+        y: 280
+      positionAbsolute:
+        x: 1246
+        y: 280
+      selected: false
+      sourcePosition: right
+      targetPosition: left
+      type: custom
+      width: 244
+    hash: Xr4k9pL2mN8wQ7sT6vB3cJ1hF5

@@ -1,0 +1,337 @@
+version: 0.4.0
+kind: app
+app:
+  description: '优化AI图片生成提示词，将简单描述转化为专业级Midjourney/Stable Diffusion提示词'
+  icon: 🎨
+  icon_background: '#FFF3E0'
+  mode: workflow
+  name: AI图片提示词优化
+  use_icon_as_answer_icon: false
+dependencies: []
+workflow:
+  conversation_variables: []
+  environment_variables: []
+  features:
+    file_upload:
+      enabled: false
+    opening_statement: ''
+    retriever_resource:
+      enabled: false
+    sensitive_word_avoidance:
+      enabled: false
+    speech_to_text:
+      enabled: false
+    suggested_questions: []
+    suggested_questions_after_answer:
+      enabled: false
+    text_to_speech:
+      enabled: false
+  graph:
+    edges:
+    - data:
+        isInIteration: false
+        isInLoop: false
+        sourceType: start
+        targetType: llm
+      id: edge-start-analyze
+      source: '8041000001'
+      sourceHandle: source
+      target: '8041000002'
+      targetHandle: target
+      type: custom
+      zIndex: 0
+    - data:
+        isInIteration: false
+        isInLoop: false
+        sourceType: llm
+        targetType: llm
+      id: edge-analyze-optimize
+      source: '8041000002'
+      sourceHandle: source
+      target: '8041000003'
+      targetHandle: target
+      type: custom
+      zIndex: 0
+    - data:
+        isInIteration: false
+        isInLoop: false
+        sourceType: llm
+        targetType: template
+      id: edge-optimize-template
+      source: '8041000003'
+      sourceHandle: source
+      target: '8041000004'
+      targetHandle: target
+      type: custom
+      zIndex: 0
+    - data:
+        isInIteration: false
+        isInLoop: false
+        sourceType: template
+        targetType: end
+      id: edge-template-end
+      source: '8041000004'
+      sourceHandle: source
+      target: '8041000099'
+      targetHandle: target
+      type: custom
+      zIndex: 0
+    nodes:
+    - data:
+        desc: '输入图片创作需求'
+        selected: false
+        title: Start
+        type: start
+        variables:
+        - label: 原始描述
+          max_length: 500
+          options: []
+          required: true
+          type: text-input
+          variable: original_description
+        - label: 目标平台
+          max_length: null
+          options:
+          - Midjourney
+          - Stable Diffusion
+          - DALL-E 3
+          - Leonardo AI
+          - 通用格式
+          required: false
+          type: select
+          variable: target_platform
+        - label: 图片风格
+          max_length: null
+          options:
+          - 写实摄影
+          - 数字艺术
+          - 动漫/插画
+          - 3D渲染
+          - 油画/水彩
+          - 概念设计
+          - 像素艺术
+          - 不限制
+          required: false
+          type: select
+          variable: art_style
+        - label: 画面氛围
+          max_length: null
+          options:
+          - 明亮欢快
+          - 暗调神秘
+          - 温暖治愈
+          - 冷酷科技
+          - 复古怀旧
+          - 自然清新
+          - 电影质感
+          - 不限制
+          required: false
+          type: select
+          variable: mood
+        - label: 图片比例
+          max_length: null
+          options:
+          - 1:1 (方形)
+          - 16:9 (横版)
+          - 9:16 (竖版)
+          - 4:3 (标准)
+          - 3:2 (摄影)
+          - 不限制
+          required: false
+          type: select
+          variable: aspect_ratio
+        - label: 画质要求
+          max_length: null
+          options:
+          - 超高清 8K
+          - 高清 4K
+          - 标准 1080P
+          - 电影级质感
+          - 不限制
+          required: false
+          type: select
+          variable: quality
+      height: 150
+      id: '8041000001'
+      position:
+        x: 30
+        y: 280
+      positionAbsolute:
+        x: 30
+        y: 280
+      selected: false
+      sourcePosition: right
+      targetPosition: left
+      type: custom
+      width: 244
+    - data:
+        context:
+          enabled: false
+          variable_selector: []
+        model:
+          completion_params:
+            temperature: 0.4
+          mode: chat
+          name: gpt-4o
+          provider: langgenius/openai/openai
+        prompt: '你是一位专业的AI图像提示词工程师。请分析用户的原始描述，提取关键视觉元素：
+
+原始描述：{{#8041000001.original_description#}}
+目标平台：{{#8041000001.target_platform#}}
+指定风格：{{#8041000001.art_style#}}
+画面氛围：{{#8041000001.mood#}}
+
+请按JSON格式输出分析结果：
+{
+  "main_subject": "主体描述（还原核心内容）",
+  "scene_elements": ["场景元素1", "场景元素2"],
+  "visual_features": ["视觉特征1", "视觉特征2"],
+  "style_keywords": ["风格关键词1", "风格关键词2"],
+  "missing_details": ["可以补充的细节（如无则为空数组）"]
+}'
+        reasoning_mode: prompt
+        selected: false
+        title: 需求分析与提取
+        type: llm
+        variables: []
+      height: 90
+      id: '8041000002'
+      position:
+        x: 334
+        y: 280
+      positionAbsolute:
+        x: 334
+        y: 280
+      selected: false
+      sourcePosition: right
+      targetPosition: left
+      type: custom
+      width: 244
+    - data:
+        context:
+          enabled: false
+          variable_selector: []
+        model:
+          completion_params:
+            temperature: 0.7
+          mode: chat
+          name: gpt-4o
+          provider: langgenius/openai/openai
+        prompt: '你是AI绘画提示词大师，精通Midjourney、Stable Diffusion等平台的提示词语法。
+
+基于以下分析结果，请生成专业级的提示词：
+
+原始描述：{{#8041000001.original_description#}}
+目标平台：{{#8041000001.target_platform#}}
+风格要求：{{#8041000001.art_style#}}
+氛围要求：{{#8041000001.mood#}}
+画面比例：{{#8041000001.aspect_ratio#}}
+画质要求：{{#8041000001.quality#}}
+
+分析结果：
+{{#8041000002.raw#}}
+
+请输出以下内容：
+
+## 1. 英文主提示词（Primary Prompt）
+直接可用的英文提示词，包含：
+- 主体描述（精准英文表达）
+- 场景设置
+- 风格指定
+- 光线/氛围
+- 构图/视角
+- 画质参数
+
+## 2. 中文解析
+对提示词的每个部分进行中文解释
+
+## 3. 负面提示词（Negative Prompt）
+推荐需要排除的元素（如画面过于杂乱、不想要某类风格等）
+
+## 4. 备选提示词（2个变体）
+- 变体A：更注重[某方面]
+- 变体B：更注重[某方面]
+
+## 5. 使用建议
+- 推荐的参数设置
+- 生成技巧
+- 迭代优化方向'
+        reasoning_mode: prompt
+        selected: false
+        title: 提示词优化生成
+        type: llm
+        variables: []
+      height: 90
+      id: '8041000003'
+      position:
+        x: 638
+        y: 280
+      positionAbsolute:
+        x: 638
+        y: 280
+      selected: false
+      sourcePosition: right
+      targetPosition: left
+      type: custom
+      width: 244
+    - data:
+        desc: '格式化输出优化结果'
+        output_type: string
+        template: '🎨 AI图片提示词优化结果
+═══════════════════════════════════
+📌 原始需求：{{#8041000001.original_description#}}
+🎯 目标平台：{{#8041000001.target_platform#}}
+═══════════════════════════════════
+
+{{#8041000003.text#}}
+
+═══════════════════════════════════
+💡 温馨提示
+• 提示词可直接复制使用
+• 建议从基础提示词开始尝试
+• 根据生成结果逐步微调
+• 负面提示词可有效提升质量
+═══════════════════════════════════'
+        variables:
+        - value_selector:
+          - '8041000003'
+          - text
+          variable: optimized_prompts
+      height: 90
+      id: '8041000004'
+      position:
+        x: 942
+        y: 280
+      positionAbsolute:
+        x: 942
+        y: 280
+      selected: false
+      sourcePosition: right
+      targetPosition: left
+      type: custom
+      width: 244
+    - data:
+        desc: '输出最终提示词'
+        outputs:
+        - value_selector:
+          - '8041000004'
+          - text
+          variable: final_output
+        selected: false
+        title: End
+        type: end
+        variables: []
+      height: 90
+      id: '8041000099'
+      position:
+        x: 1246
+        y: 280
+      positionAbsolute:
+        x: 1246
+        y: 280
+      selected: false
+      sourcePosition: right
+      targetPosition: left
+      type: custom
+      width: 244
+    hash: Au7lN1mK9pL4wQ8rT3vB6cJ5hI

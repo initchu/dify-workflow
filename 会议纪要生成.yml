@@ -1,0 +1,307 @@
+version: 0.4.0
+kind: app
+app:
+  description: '从会议要点生成结构化会议纪要，包含待办事项、负责人和时间节点'
+  icon: 📝
+  icon_background: '#FCE4EC'
+  mode: workflow
+  name: 会议纪要生成
+  use_icon_as_answer_icon: false
+dependencies: []
+workflow:
+  conversation_variables: []
+  environment_variables: []
+  features:
+    file_upload:
+      enabled: false
+    opening_statement: ''
+    retriever_resource:
+      enabled: false
+    sensitive_word_avoidance:
+      enabled: false
+    speech_to_text:
+      enabled: false
+    suggested_questions: []
+    suggested_questions_after_answer:
+      enabled: false
+    text_to_speech:
+      enabled: false
+  graph:
+    edges:
+    - data:
+        isInIteration: false
+        isInLoop: false
+        sourceType: start
+        targetType: llm
+      id: edge-start-extract
+      source: '8051000001'
+      sourceHandle: source
+      target: '8051000002'
+      targetHandle: target
+      type: custom
+      zIndex: 0
+    - data:
+        isInIteration: false
+        isInLoop: false
+        sourceType: llm
+        targetType: llm
+      id: edge-extract-organize
+      source: '8051000002'
+      sourceHandle: source
+      target: '8051000003'
+      targetHandle: target
+      type: custom
+      zIndex: 0
+    - data:
+        isInIteration: false
+        isInLoop: false
+        sourceType: llm
+        targetType: template
+      id: edge-organize-template
+      source: '8051000003'
+      sourceHandle: source
+      target: '8051000004'
+      targetHandle: target
+      type: custom
+      zIndex: 0
+    - data:
+        isInIteration: false
+        isInLoop: false
+        sourceType: template
+        targetType: end
+      id: edge-template-end
+      source: '8051000004'
+      sourceHandle: source
+      target: '8051000099'
+      targetHandle: target
+      type: custom
+      zIndex: 0
+    nodes:
+    - data:
+        desc: '输入会议基本信息'
+        selected: false
+        title: Start
+        type: start
+        variables:
+        - label: 会议主题
+          max_length: 200
+          options: []
+          required: true
+          type: text-input
+          variable: meeting_topic
+        - label: 会议日期
+          max_length: 50
+          options: []
+          required: false
+          type: text-input
+          variable: meeting_date
+        - label: 参与人员
+          max_length: 300
+          options: []
+          required: false
+          type: text-input
+          variable: participants
+        - label: 会议类型
+          max_length: null
+          options:
+          - 项目评审会
+          - 周例会
+          - 问题讨论会
+          - 需求评审会
+          - 头脑风暴
+          - 一对一沟通
+          - 其他
+          required: false
+          type: select
+          variable: meeting_type
+        - label: 会议要点/内容
+          max_length: 3000
+          options: []
+          required: true
+          type: text-input
+          variable: meeting_content
+        - label: 决策结论
+          max_length: 1000
+          options: []
+          required: false
+          type: text-input
+          variable: decisions
+        - label: 记录人
+          max_length: 50
+          options: []
+          required: false
+          type: text-input
+          variable: recorder
+      height: 150
+      id: '8051000001'
+      position:
+        x: 30
+        y: 280
+      positionAbsolute:
+        x: 30
+        y: 280
+      selected: false
+      sourcePosition: right
+      targetPosition: left
+      type: custom
+      width: 244
+    - data:
+        context:
+          enabled: false
+          variable_selector: []
+        model:
+          completion_params:
+            temperature: 0.3
+          mode: chat
+          name: gpt-4o
+          provider: langgenius/openai/openai
+        prompt: '你是一位专业的会议记录分析师。请从用户提供的会议信息中提取结构化内容：
+
+会议主题：{{#8051000001.meeting_topic#}}
+会议日期：{{#8051000001.meeting_date#}}
+参与人员：{{#8051000001.participants#}}
+会议类型：{{#8051000001.meeting_type#}}
+会议内容：{{#8051000001.meeting_content#}}
+决策结论：{{#8051000001.decisions#}}
+
+请按JSON格式输出：
+{
+  "meeting_summary": "一句话概括会议核心目的",
+  "discussion_points": [
+    {"topic": "讨论话题1", "key_points": ["要点a", "要点b"], "conclusion": "结论（如有）"},
+    {"topic": "讨论话题2", "key_points": ["要点a", "要点b"], "conclusion": "结论（如有）"}
+  ],
+  "decisions": [
+    {"decision": "决策内容", "rationale": "决策依据（如有）"}
+  ],
+  "action_items": [
+    {"task": "待办事项", "owner": "负责人（如能推断）", "deadline": "截止时间（如能推断）", "priority": "高/中/低"}
+  ],
+  "next_meeting": "下次会议安排（如有提到）"
+}'
+        reasoning_mode: prompt
+        selected: false
+        title: 信息提取与结构化
+        type: llm
+        variables: []
+      height: 90
+      id: '8051000002'
+      position:
+        x: 334
+        y: 280
+      positionAbsolute:
+        x: 334
+        y: 280
+      selected: false
+      sourcePosition: right
+      targetPosition: left
+      type: custom
+      width: 244
+    - data:
+        context:
+          enabled: false
+          variable_selector: []
+        model:
+          completion_params:
+            temperature: 0.4
+          mode: chat
+          name: gpt-4o
+          provider: langgenius/openai/openai
+        prompt: '你是专业的商务文书专家。根据以下结构化的会议信息，生成一份专业的会议纪要：
+
+会议基本信息：
+- 主题：{{#8051000001.meeting_topic#}}
+- 日期：{{#8051000001.meeting_date#}}
+- 类型：{{#8051000001.meeting_type#}}
+- 参与人：{{#8051000001.participants#}}
+- 记录人：{{#8051000001.recorder#}}
+
+结构化内容：
+{{#8051000002.raw#}}
+
+格式要求：
+1. 使用标准会议纪要格式
+2. 清晰分区：会议概况、讨论内容、决议事项、待办任务
+3. 待办任务用表格呈现，包含：序号、任务描述、负责人、截止日期、优先级
+4. 语言简洁、专业
+5. 突出关键结论和决策
+6. 如有需要，可以添加"备注"或"下次会议"板块'
+        reasoning_mode: prompt
+        selected: false
+        title: 生成纪要正文
+        type: llm
+        variables: []
+      height: 90
+      id: '8051000003'
+      position:
+        x: 638
+        y: 280
+      positionAbsolute:
+        x: 638
+        y: 280
+      selected: false
+      sourcePosition: right
+      targetPosition: left
+      type: custom
+      width: 244
+    - data:
+        desc: '整合完整会议纪要'
+        output_type: string
+        template: '📝 会议纪要
+═══════════════════════════════════
+📌 主题：{{#8051000001.meeting_topic#}}
+📅 日期：{{#8051000001.meeting_date#}}
+👥 参与：{{#8051000001.participants#}}
+📋 类型：{{#8051000001.meeting_type#}}
+✍️ 记录：{{#8051000001.recorder#}}
+═══════════════════════════════════
+
+{{#8051000003.text#}}
+
+═══════════════════════════════════
+✅ 请确认以上内容，如有遗漏请补充
+📤 可直接发送给相关人员
+═══════════════════════════════════'
+        variables:
+        - value_selector:
+          - '8051000003'
+          - text
+          variable: minutes_text
+      height: 90
+      id: '8051000004'
+      position:
+        x: 942
+        y: 280
+      positionAbsolute:
+        x: 942
+        y: 280
+      selected: false
+      sourcePosition: right
+      targetPosition: left
+      type: custom
+      width: 244
+    - data:
+        desc: '输出最终会议纪要'
+        outputs:
+        - value_selector:
+          - '8051000004'
+          - text
+          variable: final_minutes
+        selected: false
+        title: End
+        type: end
+        variables: []
+      height: 90
+      id: '8051000099'
+      position:
+        x: 1246
+        y: 280
+      positionAbsolute:
+        x: 1246
+        y: 280
+      selected: false
+      sourcePosition: right
+      targetPosition: left
+      type: custom
+      width: 244
+    hash: Bv8mN2pK4mL9wQ1rT6vC3cJ8hH
