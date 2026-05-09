@@ -1,0 +1,498 @@
+app:
+  description: '基于知识库的智能客服FAQ系统，可自动识别用户问题类型并给出专业、准确的回答。'
+  icon: 💬
+  icon_background: '#E3F2FD'
+  mode: workflow
+  name: 智能客服FAQ系统
+  use_icon_as_answer_icon: false
+dependencies: []
+kind: app
+version: 0.4.0
+workflow:
+  conversation_variables: []
+  environment_variables: []
+  features:
+    file_upload:
+      enabled: false
+    opening_statement: ''
+    retriever_resource:
+      enabled: false
+    sensitive_word_avoidance:
+      enabled: false
+    speech_to_text:
+      enabled: false
+    suggested_questions: []
+    suggested_questions_after_answer:
+      enabled: false
+    text_to_speech:
+      enabled: false
+  graph:
+    edges:
+    - data:
+        isInIteration: false
+        isInLoop: false
+        sourceType: start
+        targetType: classifier
+      id: edge-start-classify
+      source: '7073000001'
+      sourceHandle: source
+      target: '7073000002'
+      targetHandle: target
+      type: custom
+      zIndex: 0
+    - data:
+        isInIteration: false
+        isInLoop: false
+        sourceType: classifier
+        sourceHandle: '1'
+        targetType: llm-product
+      id: edge-classify-product
+      source: '7073000002'
+      sourceHandle: '1'
+      target: '7073000003'
+      targetHandle: target
+      type: custom
+      zIndex: 0
+    - data:
+        isInIteration: false
+        isInLoop: false
+        sourceType: classifier
+        sourceHandle: '2'
+        targetType: llm-order
+      id: edge-classify-order
+      source: '7073000002'
+      sourceHandle: '2'
+      target: '7073000004'
+      targetHandle: target
+      type: custom
+      zIndex: 0
+    - data:
+        isInIteration: false
+        isInLoop: false
+        sourceType: classifier
+        sourceHandle: '3'
+        targetType: llm-technical
+      id: edge-classify-technical
+      source: '7073000002'
+      sourceHandle: '3'
+      target: '7073000005'
+      targetHandle: target
+      type: custom
+      zIndex: 0
+    - data:
+        isInIteration: false
+        isInLoop: false
+        sourceType: classifier
+        sourceHandle: '4'
+        targetType: llm-refund
+      id: edge-classify-refund
+      source: '7073000002'
+      sourceHandle: '4'
+      target: '7073000006'
+      targetHandle: target
+      type: custom
+      zIndex: 0
+    - data:
+        isInIteration: false
+        isInLoop: false
+        sourceType: llm-product
+        targetType: template
+      id: edge-product-template
+      source: '7073000003'
+      sourceHandle: source
+      target: '7073000007'
+      targetHandle: target
+      type: custom
+      zIndex: 0
+    - data:
+        isInIteration: false
+        isInLoop: false
+        sourceType: llm-order
+        targetType: template
+      id: edge-order-template
+      source: '7073000004'
+      sourceHandle: source
+      target: '7073000007'
+      targetHandle: target
+      type: custom
+      zIndex: 0
+    - data:
+        isInIteration: false
+        isInLoop: false
+        sourceType: llm-technical
+        targetType: template
+      id: edge-technical-template
+      source: '7073000005'
+      sourceHandle: source
+      target: '7073000007'
+      targetHandle: target
+      type: custom
+      zIndex: 0
+    - data:
+        isInIteration: false
+        isInLoop: false
+        sourceType: llm-refund
+        targetType: template
+      id: edge-refund-template
+      source: '7073000006'
+      sourceHandle: source
+      target: '7073000007'
+      targetHandle: target
+      type: custom
+      zIndex: 0
+    - data:
+        isInIteration: false
+        isInLoop: false
+        sourceType: template
+        targetType: end
+      id: edge-template-end
+      source: '7073000007'
+      sourceHandle: source
+      target: '7073000099'
+      targetHandle: target
+      type: custom
+      zIndex: 0
+    nodes:
+    - data:
+        desc: '用户问题输入'
+        selected: false
+        title: Start
+        type: start
+        variables:
+        - label: 您的问题
+          max_length: 500
+          options: []
+          required: true
+          type: paragraph
+          variable: user_question
+        - label: 您的身份
+          max_length: null
+          options:
+          - 新客户
+          - 已有客户
+          - 潜在客户
+          - 企业客户
+          required: false
+          type: select
+          variable: user_type
+        - label: 订单编号（可选）
+          max_length: 50
+          options: []
+          required: false
+          type: text-input
+          variable: order_id
+      height: 90
+      id: '7073000001'
+      position:
+        x: 30
+        y: 280
+      positionAbsolute:
+        x: 30
+        y: 280
+      selected: false
+      sourcePosition: right
+      targetPosition: left
+      type: custom
+      width: 244
+    - data:
+        classes:
+        - id: '1'
+          name: 产品咨询
+        - id: '2'
+          name: 订单物流
+        - id: '3'
+          name: 技术支持
+        - id: '4'
+          name: 退款售后
+        desc: '识别问题类型'
+        instructions: '请根据用户的问题，判断属于哪个类别。如果问题涉及多个方面，选择最相关的主要类别。'
+        model:
+          completion_params:
+            temperature: 0.3
+          mode: chat
+          name: gpt-4o
+          provider: langgenius/openai/openai
+        query_variable_selector:
+        - '7073000001'
+        - user_question
+        selected: false
+        title: 问题分类
+        topics: []
+        type: question-classifier
+        variables: []
+        vision:
+          enabled: false
+      height: 90
+      id: '7073000002'
+      position:
+        x: 334
+        y: 150
+      positionAbsolute:
+        x: 334
+        y: 150
+      selected: false
+      sourcePosition: right
+      targetPosition: left
+      type: custom
+      width: 244
+    - data:
+        context:
+          enabled: false
+          variable_selector: []
+        desc: '产品咨询回答'
+        model:
+          completion_params:
+            temperature: 0.6
+          mode: chat
+          name: gpt-4o
+          provider: langgenius/openai/openai
+        prompt_template:
+        - id: system-product
+          role: system
+          text: '你是一位专业的产品顾问。请根据用户的问题提供准确的产品信息和建议。
+
+用户身份：{{#7073000001.user_type#}}
+用户问题：{{#7073000001.user_question#}}
+
+回复要求：
+1. 热情专业，像对待朋友一样解答
+2. 清晰说明产品特点、优势、适用场景
+3. 如涉及价格，注明为参考价，最终以实际为准
+4. 适当推荐相关产品或服务
+5. 结束时引导用户进一步了解或下单
+6. 如问题超出产品范围，礼貌说明并提供其他渠道帮助'
+        - role: user
+          text: '请回答用户的产品咨询问题。'
+        selected: false
+        structured_output_enabled: false
+        title: 产品咨询回复
+        type: llm
+        variables: []
+        vision:
+          enabled: false
+      height: 90
+      id: '7073000003'
+      position:
+        x: 638
+        y: 30
+      positionAbsolute:
+        x: 638
+        y: 30
+      selected: false
+      sourcePosition: right
+      targetPosition: left
+      type: custom
+      width: 244
+    - data:
+        context:
+          enabled: false
+          variable_selector: []
+        desc: '订单物流回答'
+        model:
+          completion_params:
+            temperature: 0.5
+          mode: chat
+          name: gpt-4o
+          provider: langgenius/openai/openai
+        prompt_template:
+        - id: system-order
+          role: system
+          text: '你是一位专业的订单客服。请处理用户的订单和物流咨询。
+
+用户身份：{{#7073000001.user_type#}}
+用户问题：{{#7073000001.user_question#}}
+订单编号：{{#7073000001.order_id#}}
+
+回复要求：
+1. 如有订单号，提供订单状态、预计发货/到达时间
+2. 说明物流信息查询方式
+3. 解答常见物流问题（运输时间、清关、签收等）
+4. 如需人工介入处理，明确告知联系方式
+5. 语气友好，让用户感到安心'
+        - role: user
+          text: '请回答用户的订单物流问题。'
+        selected: false
+        structured_output_enabled: false
+        title: 订单物流回复
+        type: llm
+        variables: []
+        vision:
+          enabled: false
+      height: 90
+      id: '7073000004'
+      position:
+        x: 638
+        y: 180
+      positionAbsolute:
+        x: 638
+        y: 180
+      selected: false
+      sourcePosition: right
+      targetPosition: left
+      type: custom
+      width: 244
+    - data:
+        context:
+          enabled: false
+          variable_selector: []
+        desc: '技术支持回答'
+        model:
+          completion_params:
+            temperature: 0.4
+          mode: chat
+          name: gpt-4o
+          provider: langgenius/openai/openai
+        prompt_template:
+        - id: system-technical
+          role: system
+          text: '你是一位专业的技术支持工程师。请帮助用户解决技术问题。
+
+用户身份：{{#7073000001.user_type#}}
+用户问题：{{#7073000001.user_question#}}
+
+回复要求：
+1. 先确认问题的具体情况
+2. 提供清晰的问题排查步骤
+3. 如有操作指南或教程，提示用户参考
+4. 列出常见问题的解决方案
+5. 如果问题复杂，引导用户提供更多信息以便进一步排查
+6. 最后确认问题是否解决，提供后续支持渠道'
+        - role: user
+          text: '请回答用户的技术支持问题。'
+        selected: false
+        structured_output_enabled: false
+        title: 技术支持回复
+        type: llm
+        variables: []
+        vision:
+          enabled: false
+      height: 90
+      id: '7073000005'
+      position:
+        x: 638
+        y: 330
+      positionAbsolute:
+        x: 638
+        y: 330
+      selected: false
+      sourcePosition: right
+      targetPosition: left
+      type: custom
+      width: 244
+    - data:
+        context:
+          enabled: false
+          variable_selector: []
+        desc: '退款售后回答'
+        model:
+          completion_params:
+            temperature: 0.5
+          mode: chat
+          name: gpt-4o
+          provider: langgenius/openai/openai
+        prompt_template:
+        - id: system-refund
+          role: system
+          text: '你是一位专业的售后客服。请处理用户的退款、售后相关问题。
+
+用户身份：{{#7073000001.user_type#}}
+用户问题：{{#7073000001.user_question#}}
+订单编号：{{#7073000001.order_id#}}
+
+回复要求：
+1. 了解用户的具体诉求（退款、退货、换货、赔偿等）
+2. 清晰说明退款/售后政策和流程
+3. 告诉用户需要准备的材料
+4. 提供退款/售后申请的入口或联系方式
+5. 说明处理时间预期
+6. 表达理解和歉意，让用户感受到被重视'
+        - role: user
+          text: '请回答用户的退款售后问题。'
+        selected: false
+        structured_output_enabled: false
+        title: 退款售后回复
+        type: llm
+        variables: []
+        vision:
+          enabled: false
+      height: 90
+      id: '7073000006'
+      position:
+        x: 638
+        y: 480
+      positionAbsolute:
+        x: 638
+        y: 480
+      selected: false
+      sourcePosition: right
+      targetPosition: left
+      type: custom
+      width: 244
+    - data:
+        desc: '整合回复结果'
+        selected: false
+        template: |2
+          {{#7073000003.text#}}{{#7073000004.text#}}{{#7073000005.text#}}{{#7073000006.text#}}
+          
+          ---
+          💡 **温馨提示**：如果还有其他问题，欢迎随时咨询！人工客服工作时间为 9:00-21:00。
+        title: 整合输出
+        type: template-transform
+        variables:
+        - value_selector:
+          - '7073000003'
+          - text
+          variable: product_response
+        - value_selector:
+          - '7073000004'
+          - text
+          variable: order_response
+        - value_selector:
+          - '7073000005'
+          - text
+          variable: tech_response
+        - value_selector:
+          - '7073000006'
+          - text
+          variable: refund_response
+      height: 90
+      id: '7073000007'
+      position:
+        x: 942
+        y: 280
+      positionAbsolute:
+        x: 942
+        y: 280
+      selected: false
+      sourcePosition: right
+      targetPosition: left
+      type: custom
+      width: 244
+    - data:
+        desc: '输出最终回答'
+        outputs:
+        - value_selector:
+          - '7073000007'
+          - output
+          value_type: string
+          variable: faq_response
+        selected: false
+        title: End
+        type: end
+      height: 90
+      id: '7073000099'
+      position:
+        x: 1246
+        y: 280
+      positionAbsolute:
+        x: 1246
+        y: 280
+      selected: false
+      sourcePosition: right
+      targetPosition: left
+      type: custom
+      width: 244
+    viewport:
+      x: 0
+      y: 0
+      zoom: 0.5

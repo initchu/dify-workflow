@@ -1,0 +1,417 @@
+app:
+  description: '专业文档翻译与润色工具，支持多种语言互译，可选择翻译风格和润色级别。'
+  icon: 🌐
+  icon_background: '#FFF3E0'
+  mode: workflow
+  name: 文档翻译润色助手
+  use_icon_as_answer_icon: false
+dependencies: []
+kind: app
+version: 0.4.0
+workflow:
+  conversation_variables: []
+  environment_variables: []
+  features:
+    file_upload:
+      allowed_file_extensions:
+      - .txt
+      - .md
+      - .doc
+      - .docx
+      - .pdf
+      allowed_file_types:
+      - document
+      allowed_file_upload_methods:
+      - local_file
+      - remote_url
+      enabled: true
+      fileUploadConfig:
+        audio_file_size_limit: 50
+        batch_count_limit: 5
+        file_size_limit: 10
+        image_file_size_limit: 10
+        video_file_size_limit: 100
+        workflow_file_upload_limit: 10
+      image:
+        enabled: false
+        number_limits: 3
+        transfer_methods:
+        - local_file
+        - remote_url
+      number_limits: 5
+    opening_statement: ''
+    retriever_resource:
+      enabled: false
+    sensitive_word_avoidance:
+      enabled: false
+    speech_to_text:
+      enabled: false
+    suggested_questions: []
+    suggested_questions_after_answer:
+      enabled: false
+    text_to_speech:
+      enabled: false
+  graph:
+    edges:
+    - data:
+        isInIteration: false
+        isInLoop: false
+        sourceType: start
+        targetType: code-extract
+      id: edge-start-extract
+      source: '7084000001'
+      sourceHandle: source
+      target: '7084000002'
+      targetHandle: target
+      type: custom
+      zIndex: 0
+    - data:
+        isInIteration: false
+        isInLoop: false
+        sourceType: code-extract
+        targetType: llm-translate
+      id: edge-extract-translate
+      source: '7084000002'
+      sourceHandle: source
+      target: '7084000003'
+      targetHandle: target
+      type: custom
+      zIndex: 0
+    - data:
+        isInIteration: false
+        isInLoop: false
+        sourceType: llm-translate
+        targetType: llm-polish
+      id: edge-translate-polish
+      source: '7084000003'
+      sourceHandle: source
+      target: '7084000004'
+      targetHandle: target
+      type: custom
+      zIndex: 0
+    - data:
+        isInIteration: false
+        isInLoop: false
+        sourceType: llm-polish
+        targetType: template
+      id: edge-polish-template
+      source: '7084000004'
+      sourceHandle: source
+      target: '7084000005'
+      targetHandle: target
+      type: custom
+      zIndex: 0
+    - data:
+        isInIteration: false
+        isInLoop: false
+        sourceType: template
+        targetType: end
+      id: edge-template-end
+      source: '7084000005'
+      sourceHandle: source
+      target: '7084000099'
+      targetHandle: target
+      type: custom
+      zIndex: 0
+    nodes:
+    - data:
+        desc: '输入翻译需求'
+        selected: false
+        title: Start
+        type: start
+        variables:
+        - label: 待翻译文档
+          max_length: null
+          options: []
+          required: true
+          type: file
+          variable: document
+        - label: 源语言
+          max_length: null
+          options:
+          - 自动检测
+          - 中文
+          - 英文
+          - 日文
+          - 韩文
+          - 法文
+          - 德文
+          - 西班牙文
+          - 其他
+          required: true
+          type: select
+          variable: source_lang
+        - label: 目标语言
+          max_length: null
+          options:
+          - 中文（简体中文）
+          - 英文
+          - 日文
+          - 韩文
+          - 法文
+          - 德文
+          - 西班牙文
+          - 俄文
+          - 葡萄牙文
+          required: true
+          type: select
+          variable: target_lang
+        - label: 翻译风格
+          max_length: null
+          options:
+          - 正式商务（适合合同、报告）
+          - 日常口语（适合沟通、聊天）
+          - 学术专业（适合论文、研究）
+          - 创意文学（适合小说、广告）
+          - 技术文档（适合说明文档、API）
+          required: true
+          type: select
+          variable: style
+        - label: 润色级别
+          max_length: null
+          options:
+          - 仅翻译（保持原意）
+          - 轻度润色（优化表达）
+          - 中度润色（地道表达）
+          - 重度润色（本地化优化）
+          required: true
+          type: select
+          variable: polish_level
+      height: 90
+      id: '7084000001'
+      position:
+        x: 30
+        y: 280
+      positionAbsolute:
+        x: 30
+        y: 280
+      selected: false
+      sourcePosition: right
+      targetPosition: left
+      type: custom
+      width: 244
+    - data:
+        code: "def main(file: list) -> str:\n    \"\"\"Extract text from uploaded file\"\"\"\n    if not file:\n        return \"\"\n    # Get the first file's content\n    file_obj = file[0]\n    if isinstance(file_obj, dict):\n        return file_obj.get('text', str(file_obj))\n    return str(file_obj)"
+        code_language: python3
+        desc: '提取文档文本'
+        outputs:
+          text:
+            children: []
+            type: string
+        selected: false
+        title: 文档解析
+        type: code
+        variables:
+        - value_selector:
+          - '7084000001'
+          - document
+          variable: file
+      height: 90
+      id: '7084000002'
+      position:
+        x: 334
+        y: 280
+      positionAbsolute:
+        x: 334
+        y: 280
+      selected: false
+      sourcePosition: right
+      targetPosition: left
+      type: custom
+      width: 244
+    - data:
+        context:
+          enabled: false
+          variable_selector: []
+        desc: '执行翻译'
+        model:
+          completion_params:
+            temperature: 0.5
+          mode: chat
+          name: gpt-4o
+          provider: langgenius/openai/openai
+        prompt_template:
+        - id: system-translate
+          role: system
+          text: '你是一位专业的翻译专家。请将以下文档翻译为{{#7084000001.target_lang#}}。
+
+【翻译配置】
+源语言：{{#7084000001.source_lang#}}
+目标语言：{{#7084000001.target_lang#}}
+翻译风格：{{#7084000001.style#}}
+润色级别：{{#7084000001.polish_level#}}
+
+【待翻译内容】
+{{#7084000002.text#}}
+
+【翻译要求】
+1. 严格遵循指定的翻译风格
+2. 保持原文格式（Markdown、代码块等）
+3. 术语翻译要准确一致
+4. 保持原文的语气和风格
+5. 人名、地名等专有名词可根据目标语言习惯处理
+6. 如有不确定的内容，保留原文并标注'
+        - role: user
+          text: '请翻译以上内容。'
+        selected: false
+        structured_output_enabled: false
+        title: 翻译处理
+        type: llm
+        variables: []
+        vision:
+          enabled: false
+      height: 90
+      id: '7084000003'
+      position:
+        x: 638
+        y: 280
+      positionAbsolute:
+        x: 638
+        y: 280
+      selected: false
+      sourcePosition: right
+      targetPosition: left
+      type: custom
+      width: 244
+    - data:
+        context:
+          enabled: false
+          variable_selector: []
+        desc: '润色优化'
+        model:
+          completion_params:
+            temperature: 0.6
+          mode: chat
+          name: gpt-4o
+          provider: langgenius/openai/openai
+        prompt_template:
+        - id: system-polish
+          role: system
+          text: '你是一位语言编辑专家。请对翻译后的内容进行润色优化。
+
+【润色配置】
+目标语言：{{#7084000001.target_lang#}}
+润色级别：{{#7084000001.polish_level#}}
+翻译风格：{{#7084000001.style#}}
+
+【翻译内容】
+{{#7084000003.text#}}
+
+【润色要求】
+根据润色级别进行调整：
+- 仅翻译：不做修改，直接输出
+- 轻度润色：修正语法错误，优化句子结构
+- 中度润色：使表达更地道，流畅自然
+- 重度润色：全面本地化，符合目标语言习惯和文化
+
+注意：
+1. 保持原文含义不变
+2. 保持专业术语准确性
+3. 保持格式完整'
+        - role: user
+          text: '请对翻译内容进行润色。'
+        selected: false
+        structured_output_enabled: false
+        title: 润色优化
+        type: llm
+        variables: []
+        vision:
+          enabled: false
+      height: 90
+      id: '7084000004'
+      position:
+        x: 942
+        y: 280
+      positionAbsolute:
+        x: 942
+        y: 280
+      selected: false
+      sourcePosition: right
+      targetPosition: left
+      type: custom
+      width: 244
+    - data:
+        desc: '整合输出结果'
+        selected: false
+        template: |2
+          # 📄 翻译润色结果
+          
+          ## 📋 翻译配置
+          - **源语言**：{{#7084000001.source_lang#}}
+          - **目标语言**：{{#7084000001.target_lang#}}
+          - **翻译风格**：{{#7084000001.style#}}
+          - **润色级别**：{{#7084000001.polish_level#}}
+          
+          ---
+          
+          ## 📝 翻译润色结果
+          
+          {{#7084000004.text#}}
+          
+          ---
+          
+          *注：如需调整翻译风格或润色级别，请重新提交*
+        title: 整合输出
+        type: template-transform
+        variables:
+        - value_selector:
+          - '7084000001'
+          - source_lang
+          variable: source_lang
+        - value_selector:
+          - '7084000001'
+          - target_lang
+          variable: target_lang
+        - value_selector:
+          - '7084000001'
+          - style
+          variable: style
+        - value_selector:
+          - '7084000001'
+          - polish_level
+          variable: polish_level
+        - value_selector:
+          - '7084000004'
+          - text
+          variable: result
+      height: 90
+      id: '7084000005'
+      position:
+        x: 1246
+        y: 280
+      positionAbsolute:
+        x: 1246
+        y: 280
+      selected: false
+      sourcePosition: right
+      targetPosition: left
+      type: custom
+      width: 244
+    - data:
+        desc: '输出最终结果'
+        outputs:
+        - value_selector:
+          - '7084000005'
+          - output
+          value_type: string
+          variable: translated_content
+        selected: false
+        title: End
+        type: end
+      height: 90
+      id: '7084000099'
+      position:
+        x: 1550
+        y: 280
+      positionAbsolute:
+        x: 1550
+        y: 280
+      selected: false
+      sourcePosition: right
+      targetPosition: left
+      type: custom
+      width: 244
+    viewport:
+      x: 0
+      y: 0
+      zoom: 0.5

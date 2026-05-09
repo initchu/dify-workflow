@@ -1,0 +1,558 @@
+app:
+  description: '输入多个产品或公司信息，自动进行多维度竞品分析，生成专业的对比分析报告。'
+  icon: 📈
+  icon_background: '#FCE4EC'
+  mode: workflow
+  name: 竞品分析助手
+  use_icon_as_answer_icon: false
+dependencies: []
+kind: app
+version: 0.4.0
+workflow:
+  conversation_variables: []
+  environment_variables: []
+  features:
+    file_upload:
+      enabled: false
+    opening_statement: ''
+    retriever_resource:
+      enabled: false
+    sensitive_word_avoidance:
+      enabled: false
+    speech_to_text:
+      enabled: false
+    suggested_questions: []
+    suggested_questions_after_answer:
+      enabled: false
+    text_to_speech:
+      enabled: false
+  graph:
+    edges:
+    - data:
+        isInIteration: false
+        isInLoop: false
+        sourceType: start
+        targetType: llm-analysis
+      id: edge-start-analysis
+      source: '7095000001'
+      sourceHandle: source
+      target: '7095000002'
+      targetHandle: target
+      type: custom
+      zIndex: 0
+    - data:
+        isInIteration: false
+        isInLoop: false
+        sourceType: llm-analysis
+        targetType: llm-comparison
+      id: edge-analysis-comparison
+      source: '7095000002'
+      sourceHandle: source
+      target: '7095000003'
+      targetHandle: target
+      type: custom
+      zIndex: 0
+    - data:
+        isInIteration: false
+        isInLoop: false
+        sourceType: llm-comparison
+        targetType: llm-swot
+      id: edge-comparison-swot
+      source: '7095000003'
+      sourceHandle: source
+      target: '7095000004'
+      targetHandle: target
+      type: custom
+      zIndex: 0
+    - data:
+        isInIteration: false
+        isInLoop: false
+        sourceType: llm-swot
+        targetType: llm-strategy
+      id: edge-swot-strategy
+      source: '7095000004'
+      sourceHandle: source
+      target: '7095000005'
+      targetHandle: target
+      type: custom
+      zIndex: 0
+    - data:
+        isInIteration: false
+        isInLoop: false
+        sourceType: llm-strategy
+        targetType: template
+      id: edge-strategy-template
+      source: '7095000005'
+      sourceHandle: source
+      target: '7095000006'
+      targetHandle: target
+      type: custom
+      zIndex: 0
+    - data:
+        isInIteration: false
+        isInLoop: false
+        sourceType: template
+        targetType: end
+      id: edge-template-end
+      source: '7095000006'
+      sourceHandle: source
+      target: '7095000099'
+      targetHandle: target
+      type: custom
+      zIndex: 0
+    nodes:
+    - data:
+        desc: '输入竞品信息'
+        selected: false
+        title: Start
+        type: start
+        variables:
+        - label: 目标产品/公司
+          max_length: 500
+          options: []
+          required: true
+          type: paragraph
+          variable: target_product
+        - label: 竞品1
+          max_length: 500
+          options: []
+          required: false
+          type: paragraph
+          variable: competitor_1
+        - label: 竞品2
+          max_length: 500
+          options: []
+          required: false
+          type: paragraph
+          variable: competitor_2
+        - label: 竞品3
+          max_length: 500
+          options: []
+          required: false
+          type: paragraph
+          variable: competitor_3
+        - label: 分析目的
+          max_length: null
+          options:
+          - 制定竞争策略
+          - 产品差异化定位
+          - 市场份额分析
+          - 新产品开发参考
+          - 定价策略参考
+          - 全面了解竞争格局
+          required: true
+          type: select
+          variable: analysis_purpose
+        - label: 重点分析维度
+          max_length: 500
+          options: []
+          required: false
+          type: paragraph
+          variable: focus_areas
+      height: 90
+      id: '7095000001'
+      position:
+        x: 30
+        y: 280
+      positionAbsolute:
+        x: 30
+        y: 280
+      selected: false
+      sourcePosition: right
+      targetPosition: left
+      type: custom
+      width: 244
+    - data:
+        context:
+          enabled: false
+          variable_selector: []
+        desc: '收集分析基本信息'
+        model:
+          completion_params:
+            temperature: 0.4
+          mode: chat
+          name: gpt-4o
+          provider: langgenius/openai/openai
+        prompt_template:
+        - id: system-analysis
+          role: system
+          text: '你是一位专业的商业分析师。请收集并整理以下产品的基本信息，为后续深入分析做准备。
+
+【分析目的】
+{{#7095000001.analysis_purpose#}}
+
+【目标产品/公司】
+{{#7095000001.target_product#}}
+
+【竞品信息】
+竞品1：{{#7095000001.competitor_1#}}
+竞品2：{{#7095000001.competitor_2#}}
+竞品3：{{#7095000001.competitor_3#}}
+
+【重点分析维度】
+{{#7095000001.focus_areas#}}
+
+请整理每个产品/公司的以下信息：
+1. 公司概况（成立时间、规模、融资情况）
+2. 核心产品/服务
+3. 目标用户群体
+4. 主要市场/区域
+5. 商业模式与盈利方式
+6. 近期重要动态（如有）
+
+使用表格形式呈现，便于后续对比。'
+        - role: user
+          text: '请整理产品基本信息。'
+        selected: false
+        structured_output_enabled: false
+        title: 基本信息收集
+        type: llm
+        variables: []
+        vision:
+          enabled: false
+      height: 90
+      id: '7095000002'
+      position:
+        x: 334
+        y: 280
+      positionAbsolute:
+        x: 334
+        y: 280
+      selected: false
+      sourcePosition: right
+      targetPosition: left
+      type: custom
+      width: 244
+    - data:
+        context:
+          enabled: false
+          variable_selector: []
+        desc: '多维度对比分析'
+        model:
+          completion_params:
+            temperature: 0.5
+          mode: chat
+          name: gpt-4o
+          provider: langgenius/openai/openai
+        prompt_template:
+        - id: system-comparison
+          role: system
+          text: '你是一位专业的竞品分析专家。请对以下产品进行多维度对比分析。
+
+【基本信息整理】
+{{#7095000002.text#}}
+
+【分析目的】
+{{#7095000001.analysis_purpose#}}
+
+【重点关注维度】
+{{#7095000001.focus_areas#}}
+
+请从以下维度进行对比分析：
+
+1. **产品功能对比**
+   - 核心功能完整性
+   - 特色功能/亮点
+   - 产品易用性
+   - 技术创新能力
+
+2. **定价策略对比**
+   - 定价模式（订阅/买断/免费等）
+   - 价格区间
+   - 性价比分析
+
+3. **市场营销对比**
+   - 品牌定位
+   - 推广渠道
+   - 用户口碑/评价
+
+4. **优劣势总结**
+   - 各产品主要优势
+   - 各产品主要劣势/短板
+
+使用表格和详细说明结合的方式呈现，确保对比清晰、有洞察。'
+        - role: user
+          text: '请进行多维度对比分析。'
+        selected: false
+        structured_output_enabled: false
+        title: 多维度对比
+        type: llm
+        variables: []
+        vision:
+          enabled: false
+      height: 90
+      id: '7095000003'
+      position:
+        x: 638
+        y: 280
+      positionAbsolute:
+        x: 638
+        y: 280
+      selected: false
+      sourcePosition: right
+      targetPosition: left
+      type: custom
+      width: 244
+    - data:
+        context:
+          enabled: false
+          variable_selector: []
+        desc: 'SWOT分析'
+        model:
+          completion_params:
+            temperature: 0.5
+          mode: chat
+          name: gpt-4o
+          provider: langgenius/openai/openai
+        prompt_template:
+        - id: system-swot
+          role: system
+          text: '你是一位战略咨询顾问。请为目标产品进行SWOT分析，并结合竞品情况给出洞察。
+
+【对比分析结果】
+{{#7095000003.text#}}
+
+【目标产品】
+{{#7095000001.target_product#}}
+
+请进行SWOT分析：
+
+**S (Strengths) 优势**
+- 产品/服务层面的优势
+- 技术/资源层面的优势
+- 品牌/市场层面的优势
+
+**W (Weaknesses) 劣势**
+- 产品/服务层面的不足
+- 技术/资源层面的短板
+- 品牌/市场层面的劣势
+
+**O (Opportunities) 机会**
+- 市场机会
+- 技术趋势带来的机会
+- 政策/环境变化带来的机会
+
+**T (Threats) 威胁**
+- 竞争对手的威胁
+- 市场风险
+- 技术替代风险
+
+每个维度请结合竞品情况给出具体分析，不要泛泛而谈。'
+        - role: user
+          text: '请进行SWOT分析。'
+        selected: false
+        structured_output_enabled: false
+        title: SWOT分析
+        type: llm
+        variables: []
+        vision:
+          enabled: false
+      height: 90
+      id: '7095000004'
+      position:
+        x: 942
+        y: 280
+      positionAbsolute:
+        x: 942
+        y: 280
+      selected: false
+      sourcePosition: right
+      targetPosition: left
+      type: custom
+      width: 244
+    - data:
+        context:
+          enabled: false
+          variable_selector: []
+        desc: '制定竞争策略'
+        model:
+          completion_params:
+            temperature: 0.6
+          mode: chat
+          name: gpt-4o
+          provider: langgenius/openai/openai
+        prompt_template:
+        - id: system-strategy
+          role: system
+          text: '你是一位商业战略顾问。请基于以上分析，为目标产品制定具体的竞争策略和行动建议。
+
+【分析目的】
+{{#7095000001.analysis_purpose#}}
+
+【SWOT分析结果】
+{{#7095000004.text#}}
+
+【重点关注维度】
+{{#7095000001.focus_areas#}}
+
+请给出：
+
+1. **战略定位建议**
+   - 差异化定位方向
+   - 核心价值主张
+
+2. **产品策略建议**
+   - 功能优化优先级
+   - 创新方向建议
+   - 产品路线图参考
+
+3. **市场策略建议**
+   - 目标用户调整
+   - 定价策略优化
+   - 渠道策略建议
+
+4. **近期行动计划**
+   - 3-6个月的优先行动项
+   - 关键里程碑
+
+5. **风险预警**
+   - 需要关注的风险点
+   - 应对预案建议
+
+请确保建议具体可执行，有明确的时间框架和衡量标准。'
+        - role: user
+          text: '请制定竞争策略。'
+        selected: false
+        structured_output_enabled: false
+        title: 策略建议
+        type: llm
+        variables: []
+        vision:
+          enabled: false
+      height: 90
+      id: '7095000005'
+      position:
+        x: 1246
+        y: 280
+      positionAbsolute:
+        x: 1246
+        y: 280
+      selected: false
+      sourcePosition: right
+      targetPosition: left
+      type: custom
+      width: 244
+    - data:
+        desc: '整合分析报告'
+        selected: false
+        template: |2
+          # 📊 竞品分析报告
+          
+          ## 🎯 分析目的
+          {{#7095000001.analysis_purpose#}}
+          
+          ## 📋 分析对象
+          - **目标产品**：{{#7095000001.target_product#}}
+          - **竞品1**：{{#7095000001.competitor_1#}}
+          - **竞品2**：{{#7095000001.competitor_2#}}
+          - **竞品3**：{{#7095000001.competitor_3#}}
+          
+          ---
+          
+          ## 1️⃣ 基本信息
+          {{#7095000002.text#}}
+          
+          ---
+          
+          ## 2️⃣ 多维度对比分析
+          {{#7095000003.text#}}
+          
+          ---
+          
+          ## 3️⃣ SWOT分析
+          {{#7095000004.text#}}
+          
+          ---
+          
+          ## 4️⃣ 竞争策略与建议
+          {{#7095000005.text#}}
+          
+          ---
+          
+          **报告说明**
+          - 重点分析维度：{{#7095000001.focus_areas#}}
+          - 本报告基于公开信息和AI分析生成，仅供参考
+        title: 整合报告
+        type: template-transform
+        variables:
+        - value_selector:
+          - '7095000001'
+          - analysis_purpose
+          variable: purpose
+        - value_selector:
+          - '7095000001'
+          - target_product
+          variable: target
+        - value_selector:
+          - '7095000001'
+          - competitor_1
+          variable: comp1
+        - value_selector:
+          - '7095000001'
+          - competitor_2
+          variable: comp2
+        - value_selector:
+          - '7095000001'
+          - competitor_3
+          variable: comp3
+        - value_selector:
+          - '7095000002'
+          - text
+          variable: basic_info
+        - value_selector:
+          - '7095000003'
+          - text
+          variable: comparison
+        - value_selector:
+          - '7095000004'
+          - text
+          variable: swot
+        - value_selector:
+          - '7095000005'
+          - text
+          variable: strategy
+        - value_selector:
+          - '7095000001'
+          - focus_areas
+          variable: focus
+      height: 90
+      id: '7095000006'
+      position:
+        x: 1550
+        y: 280
+      positionAbsolute:
+        x: 1550
+        y: 280
+      selected: false
+      sourcePosition: right
+      targetPosition: left
+      type: custom
+      width: 244
+    - data:
+        desc: '输出最终报告'
+        outputs:
+        - value_selector:
+          - '7095000006'
+          - output
+          value_type: string
+          variable: analysis_report
+        selected: false
+        title: End
+        type: end
+      height: 90
+      id: '7095000099'
+      position:
+        x: 1854
+        y: 280
+      positionAbsolute:
+        x: 1854
+        y: 280
+      selected: false
+      sourcePosition: right
+      targetPosition: left
+      type: custom
+      width: 244
+    viewport:
+      x: 0
+      y: 0
+      zoom: 0.5

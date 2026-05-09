@@ -1,0 +1,469 @@
+app:
+  description: '输入关键词和内容要求，自动生成SEO优化的高质量文章。支持标题优化、正文撰写、元描述生成等。'
+  icon: ✍️
+  icon_background: '#E8F5E9'
+  mode: workflow
+  name: SEO文章创作助手
+  use_icon_as_answer_icon: false
+dependencies: []
+kind: app
+version: 0.4.0
+workflow:
+  conversation_variables: []
+  environment_variables: []
+  features:
+    file_upload:
+      enabled: false
+    opening_statement: ''
+    retriever_resource:
+      enabled: false
+    sensitive_word_avoidance:
+      enabled: false
+    speech_to_text:
+      enabled: false
+    suggested_questions: []
+    suggested_questions_after_answer:
+      enabled: false
+    text_to_speech:
+      enabled: false
+  graph:
+    edges:
+    - data:
+        isInIteration: false
+        isInLoop: false
+        sourceType: start
+        targetType: llm-keywords
+      id: edge-start-keywords
+      source: '7062000001'
+      sourceHandle: source
+      target: '7062000002'
+      targetHandle: target
+      type: custom
+      zIndex: 0
+    - data:
+        isInIteration: false
+        isInLoop: false
+        sourceType: llm-keywords
+        targetType: llm-title
+      id: edge-keywords-title
+      source: '7062000002'
+      sourceHandle: source
+      target: '7062000003'
+      targetHandle: target
+      type: custom
+      zIndex: 0
+    - data:
+        isInIteration: false
+        isInLoop: false
+        sourceType: llm-title
+        targetType: llm-article
+      id: edge-title-article
+      source: '7062000003'
+      sourceHandle: source
+      target: '7062000004'
+      targetHandle: target
+      type: custom
+      zIndex: 0
+    - data:
+        isInIteration: false
+        isInLoop: false
+        sourceType: llm-article
+        targetType: llm-meta
+      id: edge-article-meta
+      source: '7062000004'
+      sourceHandle: source
+      target: '7062000005'
+      targetHandle: target
+      type: custom
+      zIndex: 0
+    - data:
+        isInIteration: false
+        isInLoop: false
+        sourceType: llm-meta
+        targetType: template
+      id: edge-meta-template
+      source: '7062000005'
+      sourceHandle: source
+      target: '7062000006'
+      targetHandle: target
+      type: custom
+      zIndex: 0
+    - data:
+        isInIteration: false
+        isInLoop: false
+        sourceType: template
+        targetType: end
+      id: edge-template-end
+      source: '7062000006'
+      sourceHandle: source
+      target: '7062000099'
+      targetHandle: target
+      type: custom
+      zIndex: 0
+    nodes:
+    - data:
+        desc: '输入文章创作要求'
+        selected: false
+        title: Start
+        type: start
+        variables:
+        - label: 主题/核心关键词
+          max_length: 200
+          options: []
+          required: true
+          type: text-input
+          variable: main_keyword
+        - label: 文章类型
+          max_length: null
+          options:
+          - 博客文章
+          - 产品介绍
+          - 教程指南
+          - 行业分析
+          - 新闻资讯
+          required: true
+          type: select
+          variable: article_type
+        - label: 目标字数
+          max_length: null
+          options:
+          - 500-800字（短文）
+          - 1000-1500字（标准）
+          - 2000-3000字（长文）
+          - 3000字以上（深度长文）
+          required: true
+          type: select
+          variable: word_count
+        - label: 目标受众
+          max_length: 200
+          options: []
+          required: false
+          type: text-input
+          variable: target_audience
+        - label: 参考信息（可选）
+          max_length: 1000
+          options: []
+          required: false
+          type: paragraph
+          variable: reference_info
+      height: 90
+      id: '7062000001'
+      position:
+        x: 30
+        y: 280
+      positionAbsolute:
+        x: 30
+        y: 280
+      selected: false
+      sourcePosition: right
+      targetPosition: left
+      type: custom
+      width: 244
+    - data:
+        context:
+          enabled: false
+          variable_selector: []
+        desc: '生成关键词策略'
+        model:
+          completion_params:
+            temperature: 0.6
+          mode: chat
+          name: gpt-4o
+          provider: langgenius/openai/openai
+        prompt_template:
+        - id: system-keywords
+          role: system
+          text: '你是一位专业的SEO关键词策略师。请为文章创作提供关键词支持。
+
+主关键词：{{#7062000001.main_keyword#}}
+文章类型：{{#7062000001.article_type#}}
+目标受众：{{#7062000001.target_audience#}}
+参考信息：{{#7062000001.reference_info#}}
+
+请输出：
+1. 核心关键词（主词）
+2. 长尾关键词（5-8个，与主词相关且有搜索量）
+3. LSI关键词（语义相关词，帮助搜索引擎理解内容）
+4. 每个关键词的搜索意图标注'
+        - role: user
+          text: '请分析并提供关键词策略建议。'
+        selected: false
+        structured_output_enabled: false
+        title: 关键词分析
+        type: llm
+        variables: []
+        vision:
+          enabled: false
+      height: 90
+      id: '7062000002'
+      position:
+        x: 334
+        y: 280
+      positionAbsolute:
+        x: 334
+        y: 280
+      selected: false
+      sourcePosition: right
+      targetPosition: left
+      type: custom
+      width: 244
+    - data:
+        context:
+          enabled: false
+          variable_selector: []
+        desc: '生成SEO优化标题'
+        model:
+          completion_params:
+            temperature: 0.7
+          mode: chat
+          name: gpt-4o
+          provider: langgenius/openai/openai
+        prompt_template:
+        - id: system-title
+          role: system
+          text: '你是一位专业的SEO内容策划师。请为主文章生成多个SEO优化的标题选项。
+
+主题：{{#7062000001.main_keyword#}}
+文章类型：{{#7062000001.article_type#}}
+目标受众：{{#7062000001.target_audience#}}
+目标字数：{{#7062000001.word_count#}}
+关键词策略：{{#7062000002.text#}}
+
+标题要求：
+1. 主标题需包含核心关键词，长度30-60字符
+2. 提供3个不同风格的标题备选
+3. 副标题/小标题需自然融入关键词
+4. 标题要吸引点击，同时符合SEO规范
+5. 避免标题党，注重内容相关性'
+        - role: user
+          text: '请生成SEO优化的标题方案。'
+        selected: false
+        structured_output_enabled: false
+        title: 生成标题方案
+        type: llm
+        variables: []
+        vision:
+          enabled: false
+      height: 90
+      id: '7062000003'
+      position:
+        x: 638
+        y: 280
+      positionAbsolute:
+        x: 638
+        y: 280
+      selected: false
+      sourcePosition: right
+      targetPosition: left
+      type: custom
+      width: 244
+    - data:
+        context:
+          enabled: false
+          variable_selector: []
+        desc: '撰写SEO文章正文'
+        model:
+          completion_params:
+            temperature: 0.65
+          mode: chat
+          name: gpt-4o
+          provider: langgenius/openai/openai
+        prompt_template:
+        - id: system-article
+          role: system
+          text: '你是一位专业的SEO内容作家。请根据以下要求撰写高质量的SEO文章。
+
+【基本信息】
+主题：{{#7062000001.main_keyword#}}
+文章类型：{{#7062000001.article_type#}}
+目标字数：{{#7062000001.word_count#}}
+目标受众：{{#7062000001.target_audience#}}
+参考信息：{{#7062000001.reference_info#}}
+
+【SEO策略】
+关键词：{{#7062000002.text#}}
+标题方案：{{#7062000003.text#}}
+
+【写作要求】
+1. 文章结构清晰，使用H1/H2/H3标题层级
+2. 开头100字内必须出现主关键词
+3. 关键词密度2-3%，自然融入，不堆砌
+4. 每个段落有明确的小观点
+5. 适当添加项目符号和列表，提高可读性
+6. 结尾总结要点，可包含行动号召
+7. 文章要有实际价值，解决读者问题'
+        - role: user
+          text: '请撰写完整的SEO文章。'
+        selected: false
+        structured_output_enabled: false
+        title: 撰写文章正文
+        type: llm
+        variables: []
+        vision:
+          enabled: false
+      height: 90
+      id: '7062000004'
+      position:
+        x: 942
+        y: 280
+      positionAbsolute:
+        x: 942
+        y: 280
+      selected: false
+      sourcePosition: right
+      targetPosition: left
+      type: custom
+      width: 244
+    - data:
+        context:
+          enabled: false
+          variable_selector: []
+        desc: '生成Meta描述'
+        model:
+          completion_params:
+            temperature: 0.5
+          mode: chat
+          name: gpt-4o
+          provider: langgenius/openai/openai
+        prompt_template:
+        - id: system-meta
+          role: system
+          text: '你是一位SEO优化专家。请为文章生成Meta描述。
+
+文章标题：{{#7062000003.text#}}
+文章内容：{{#7062000004.text#}}
+
+Meta描述要求：
+1. 长度控制在120-160字符
+2. 必须包含核心关键词
+3. 清晰描述文章内容价值
+4. 包含行动号召或价值承诺
+5. 吸引用户点击，提高CTR'
+        - role: user
+          text: '请生成SEO优化的Meta描述。'
+        selected: false
+        structured_output_enabled: false
+        title: 生成Meta描述
+        type: llm
+        variables: []
+        vision:
+          enabled: false
+      height: 90
+      id: '7062000005'
+      position:
+        x: 1246
+        y: 280
+      positionAbsolute:
+        x: 1246
+        y: 280
+      selected: false
+      sourcePosition: right
+      targetPosition: left
+      type: custom
+      width: 244
+    - data:
+        desc: '整合输出完整内容'
+        selected: false
+        template: |2
+          # {{#7062000001.main_keyword#}} - SEO文章创作结果
+          
+          ## 📌 SEO标题方案
+          {{#7062000003.text#}}
+          
+          ---
+          
+          ## 📝 文章正文
+          {{#7062000004.text#}}
+          
+          ---
+          
+          ## 🔍 Meta描述
+          {{#7062000005.text#}}
+          
+          ---
+          
+          ## 🔑 关键词策略参考
+          {{#7062000002.text#}}
+          
+          ---
+          
+          **文章配置**
+          - 类型：{{#7062000001.article_type#}}
+          - 目标字数：{{#7062000001.word_count#}}
+          - 目标受众：{{#7062000001.target_audience#}}
+        title: 整合输出
+        type: template-transform
+        variables:
+        - value_selector:
+          - '7062000001'
+          - main_keyword
+          variable: main_keyword
+        - value_selector:
+          - '7062000003'
+          - text
+          variable: title
+        - value_selector:
+          - '7062000004'
+          - text
+          variable: article
+        - value_selector:
+          - '7062000005'
+          - text
+          variable: meta_desc
+        - value_selector:
+          - '7062000002'
+          - text
+          variable: keywords
+        - value_selector:
+          - '7062000001'
+          - article_type
+          variable: article_type
+        - value_selector:
+          - '7062000001'
+          - word_count
+          variable: word_count
+        - value_selector:
+          - '7062000001'
+          - target_audience
+          variable: target_audience
+      height: 90
+      id: '7062000006'
+      position:
+        x: 1550
+        y: 280
+      positionAbsolute:
+        x: 1550
+        y: 280
+      selected: false
+      sourcePosition: right
+      targetPosition: left
+      type: custom
+      width: 244
+    - data:
+        desc: '输出最终文章'
+        outputs:
+        - value_selector:
+          - '7062000006'
+          - output
+          value_type: string
+          variable: seo_content
+        selected: false
+        title: End
+        type: end
+      height: 90
+      id: '7062000099'
+      position:
+        x: 1854
+        y: 280
+      positionAbsolute:
+        x: 1854
+        y: 280
+      selected: false
+      sourcePosition: right
+      targetPosition: left
+      type: custom
+      width: 244
+    viewport:
+      x: 0
+      y: 0
+      zoom: 0.5
